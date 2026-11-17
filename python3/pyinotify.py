@@ -73,6 +73,13 @@ IN_NONBLOCK = 0o0004000 # Sets the nonblock status flag on the new file descript
 READV_BLOCK = 0 # Block until events are received.
 READV_NONBLOCK = 1 # Don't block but just poll for new events.
 
+# Linux's /proc/sys/fs/inotify/max_queued_events counterpart
+IN_MAX_QUEUED_EVENTS = 1
+IN_DEF_MAX_QUEUED_EVENTS = 16384
+# Linux's /proc/sys/fs/inotify/max_user_instances counterpart
+IN_MAX_USER_INSTANCES = 2
+IN_DEF_MAX_USER_INSTANCES = 2147483646
+
 MAX_FILENAME_LENGTH = 255
 class inotify_event(ctypes.Structure):
     """
@@ -264,9 +271,8 @@ class ProcINotify:
         self.inotify = inotify
         self._fd = fd
         if self.inotify.inotify_lib_name == 'inotify':
-            # Default values from libinotify
-            self.max_queued_events = 16384
-            self.max_user_instances = 2147483646
+            self.max_queued_events = IN_DEF_MAX_QUEUED_EVENTS
+            self.max_user_instances = IN_DEF_MAX_USER_INSTANCES
             self.max_user_watches = self.max_queued_events
         else:
             self._base = "/proc/sys/fs/inotify"
@@ -299,8 +305,6 @@ class ProcINotify:
             if self._attr == 'max_user_watches':
                 # No equivalent for libinotify; users can change the value but it won't do anything.
                 return
-            IN_MAX_QUEUED_EVENTS = 1
-            IN_MAX_USER_INSTANCES = 2
             _map = {'max_queued_events': IN_MAX_QUEUED_EVENTS, 'max_user_instances': IN_MAX_USER_INSTANCES}
             self.inotify._inotifyimpl.libinotify_set_param(self._fd, _map[self._attr], nval)
         else:
@@ -329,12 +333,16 @@ class EventsCodes:
     @type IN_CLOSE_WRITE: int
     @cvar IN_CLOSE_NOWRITE: Read-only file closed.
     @type IN_CLOSE_NOWRITE: int
+    :cvar IN_CLOSE: File was closed.
+    :type IN_CLOSE: int
     @cvar IN_OPEN: File was opened.
     @type IN_OPEN: int
     @cvar IN_MOVED_FROM: File was moved from X.
     @type IN_MOVED_FROM: int
     @cvar IN_MOVED_TO: File was moved to Y.
     @type IN_MOVED_TO: int
+    :cvar IN_MOVED: File was moved.
+    :type IN_MOVED: int
     @cvar IN_CREATE: Subfile was created.
     @type IN_CREATE: int
     @cvar IN_DELETE: Subfile was deleted.
@@ -360,6 +368,8 @@ class EventsCodes:
                           have been unlinked from the watched directory.
                           (new in kernel 2.6.36).
     @type IN_EXCL_UNLINK: int
+    :cvar IN_MASK_CREATE: Only add watches.
+    :type IN_MASK_CREATE: int
     @cvar IN_MASK_ADD: add to the mask of an already existing watch (new
                        in kernel 2.6.14).
     @type IN_MASK_ADD: int
@@ -394,11 +404,16 @@ class EventsCodes:
         'IN_Q_OVERFLOW'    : 0x00004000,  # Event queued overflowed
         'IN_IGNORED'       : 0x00008000,  # File was ignored
         },
+                        'HELPER_FLAGS': {
+        'IN_CLOSE': (0x00000008|0x00000010), # Close
+        'IN_MOVE':  (0x00000040|0x00000080), # Moves
+        },
                         'SPECIAL_FLAGS': {
         'IN_ONLYDIR'       : 0x01000000,  # only watch the path if it is a
                                           # directory
         'IN_DONT_FOLLOW'   : 0x02000000,  # don't follow a symlink
         'IN_EXCL_UNLINK'   : 0x04000000,  # exclude events on unlinked objects
+        'IN_MASK_CREATE'   : 0x10000000,  # only create watches
         'IN_MASK_ADD'      : 0x20000000,  # add to the mask of an already
                                           # existing watch
         'IN_ISDIR'         : 0x40000000,  # event occurred against dir
@@ -2129,8 +2144,9 @@ class WatchManager:
                     subdirectories and subfiles.
         @type rec: bool
         @param quiet: If False raises a :py:class:`WatchManagerError` exception
-        on error.
+                      on error.
         @type quiet: bool
+
         @return: dict of watch descriptors associated to booleans values.
                  True if the corresponding wd has been successfully
                  removed, False otherwise.
@@ -2167,11 +2183,12 @@ class WatchManager:
         over time (e.g. pid file).
 
         @attention: Currently under the call to this function it is not
-        possible to correctly watch the events triggered into the same
-        base directory than the directory where is located this watched
-        transient file. For instance it would be wrong to make these
-        two successive calls: wm.watch_transient_file('/var/run/foo.pid', ...)
-        and wm.add_watch('/var/run/', ...)
+                    possible to correctly watch the events triggered into the
+                    same base directory than the directory where is located
+                    this watched transient file. For instance it would be wrong
+                    to make these two successive calls:
+                    wm.watch_transient_file('/var/run/foo.pid', ...) and
+                    wm.add_watch('/var/run/', ...)
 
         @param filename: Filename.
         @type filename: string

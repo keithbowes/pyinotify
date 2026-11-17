@@ -16,7 +16,6 @@ class processor(pyinotify.ProcessEvent):
 
 class TestPyinotifyEvents:
 
-    @classmethod
     def setup_class(self):
         del event_holder[:]
         del mask_holder[:]
@@ -28,7 +27,6 @@ class TestPyinotifyEvents:
         self.is_freebsd = sys.platform.startswith('freebsd')
         self.is_linux = sys.platform.startswith('linux')
 
-    @classmethod
     def teardown_class(self):
         shutil.rmtree(self.watch_directory)
 
