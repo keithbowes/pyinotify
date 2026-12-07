@@ -101,7 +101,7 @@ class iovec(ctypes.Structure):
     """
     Vector I/O data structure.
     """
-    _fields_ = [('iov_base', ctypes.POINTER(inotify_event)), ('iov_len', ctypes.c_size_t)]
+    _fields_ = [('iov_base', ctypes.c_void_p), ('iov_len', ctypes.c_size_t)]
     #: Base address.
     iov_base = ctypes.c_void_p(0)
     #: Size of the memory pointed to by :py:attr:`iov_base`.
@@ -1275,7 +1275,7 @@ class Notifier:
                 for i in range(0, num_events):
                     cur_event = events[i]
                     j = 0
-                    while (pevent := cur_event.iov_base[j]).mask != 0:
+                    while (pevent := ctypes.cast(cur_event.iov_base, ctypes.POINTER(inotify_event))[j]).mask != 0:
                         self.add_event(pevent)
                         j += 1
                     inotify._inotifyimpl.libinotify_free_iovec(events[i])
