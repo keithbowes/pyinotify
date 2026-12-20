@@ -24,6 +24,7 @@ jobs:
           prepare: |
             pkg_add -I -r python libinotify
           run: |
+            ulimit -n unlimited || true
             python3 -m venv $(pwd)/venv
             . $(pwd)/venv/bin/activate
             make deps

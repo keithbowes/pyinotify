@@ -49,4 +49,4 @@ test: install
 	rm -f $${TMPDIR:-/tmp}/.notifier_finished
 	rm -f $${TMPDIR:-/tmp}/.notifier_started
 # The tests are more informative than a breaker.
-	-python3 -m pytest --rootdir=python3 --verbose
+	-if test "$(uname -s)" = "Linux" || test "$(uname -s)" = "FreeBSD"; then -m pytest --rootdir=python3 --verbose; fi

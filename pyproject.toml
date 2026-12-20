@@ -5,11 +5,14 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyinotify"
+name = "pyinotifyce"
 dynamic = ["version"]
 description = "Linux filesystem events monitoring"
 authors = [
     {name = "Sebastien Martini", email = "seb@dbzteam.org"}
+]
+maintainers = [
+    {name = "Keith Bowes", email = "keithbowes@users.noreply.github.com"}
 ]
 license = "MIT"
 license-files = ["COPYING"]
@@ -43,9 +46,7 @@ classifiers = [
 pyinotify = "pyinotify:command_line"
 
 [project.urls]
-Homepage = "https://github.com/lexdene/pyinotify"
-"API Documentation" = "https://seb.dbzteam.org/pyinotify/"
-Wiki = "https://github.com/seb-m/pyinotify/wiki"
+Homepage = "https://github.com/keithbowes/pyinotify"
 
 [tool.setuptools]
 packages = ["pyinotify", "pyinotify.examples"]

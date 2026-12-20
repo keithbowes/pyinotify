@@ -2,6 +2,8 @@
 
 # pyinotify.py - python interface to inotify
 # Copyright (c) 2005-2015 Sebastien Martini <seb@dbzteam.org>
+# Copyright (c) 2025–2026 Keith Bowes <keithbowes@users.noreply.github.com>
+
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -21,7 +23,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 """
-pyinotify
+Pyinotify Community Edition
 
 @author: Sebastien Martini
 @license: MIT License
@@ -34,7 +36,7 @@ __version__ = "0.11.1"
 
 
 class PyinotifyError(Exception):
-    """Indicates exceptions raised by a Pyinotify class."""
+    """Indicates exceptions raised by a PyinotifyCE class."""
     pass
 
 
@@ -142,8 +144,6 @@ class INotifyWrapper:
         :return: Whether an inotify library could be found.
         :rtype: bool
         """
-        inotifyimpl_found = False
-
         get_libs = lambda name: [(f'lib{name}.so', name), (f'lib{name}.dylib', name)]
         inotify_libs = [(None, 'c')]
         inotify_libs += get_libs('inotify')
@@ -155,7 +155,6 @@ class INotifyWrapper:
                 self._inotifyimpl = ctypes.CDLL(inotify_lib, use_errno=True)
             except (OSError, IOError):
                 continue
-            self._get_errno_func = ctypes.get_errno
 
             # Check that the inotify library has needed inotify bindings.
             if (not hasattr(self._inotifyimpl, 'inotify_init1') or
@@ -167,8 +166,6 @@ class INotifyWrapper:
                     _ctypes.dlclose(self._inotifyimpl._handle)
                 continue
 
-            inotifyimpl_found = True
-
             self._inotifyimpl.inotify_init1.argtypes = [ctypes.c_int]
             self._inotifyimpl.inotify_init1.restype = ctypes.c_int
             self._inotifyimpl.inotify_add_watch.argtypes = [ctypes.c_int, ctypes.c_char_p,
@@ -179,7 +176,8 @@ class INotifyWrapper:
 
             break
 
-        if not inotifyimpl_found:
+        self._get_errno_func = ctypes.get_errno
+        if self._inotifyimpl is None:
             return False
 
         if self.inotify_lib_name == 'inotify':
@@ -234,7 +232,7 @@ class INotifyWrapper:
         # ctypes.create_string_buffer seems to manipulate bytes internally.
         # Moreover it seems that inotify_add_watch does not work very well when
         # it receives an ctypes.create_unicode_buffer instance as argument.
-        pathname = pathname.encode(sys.getfilesystemencoding())
+        pathname = os.fsencode(pathname)
         pathname = ctypes.create_string_buffer(pathname)
         return self._inotifyimpl.inotify_add_watch(fd, pathname, mask)
 
@@ -246,7 +244,7 @@ class INotifyWrapper:
 # Logging
 def logger_init():
     """Initialize logger instance."""
-    log = logging.getLogger("pyinotify")
+    log = logging.getLogger("pyinotifyce")
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(
         logging.Formatter("[%(asctime)s %(name)s %(levelname)s] %(message)s"))
@@ -490,9 +488,9 @@ class _Event:
         import json
         if field_name is not None:
             try:
-                return self.__dict__[field_name]
-            except Exception as err:
-                print(err, file=sys.stderr)
+                return output_format.field_name(self.__dict__[field_name])
+            except Exception:
+                pass
         s = {}
         for attr, value in sorted(self.__dict__.items(), key=lambda x: x[0]):
             if attr.startswith('_'):
@@ -1329,7 +1327,7 @@ class Notifier:
         """
         if pid_file is None:
             dirname = os.getenv('XDG_RUNTIME_DIR') or '/var/run/'
-            basename = os.path.basename(sys.argv[0]) or 'pyinotify'
+            basename = os.path.basename(sys.argv[0]) or 'pyinotifyce'
             pid_file = os.path.join(dirname, f'{basename}.{self._watch_manager._inotify_wrapper._inotifyimpl.rand()}.pid')
 
         if pid_file != False and os.path.lexists(pid_file):
@@ -1425,7 +1423,7 @@ class Notifier:
                     self.read_events()
             except KeyboardInterrupt:
                 # Stop monitoring if sigint is caught (Control-C).
-                log.debug('Pyinotify stops monitoring.')
+                log.debug('PyinotifyCE stops monitoring.')
                 break
         # Close internals
         self.stop()
@@ -2309,7 +2307,7 @@ def command_line():
                       dest="stats",
                       help="Display dummy statistics")
     parser.add_option("-V", "--version", action="store_true",
-                      dest="version",  help="Pyinotify version")
+                      dest="version",  help="PyinotifyCE version")
     parser.add_option("-f", "--raw-format", action="store_true",
                       dest="raw_format",
                       help="Disable enhanced output format.")
@@ -2386,7 +2384,7 @@ def command_line():
             subprocess.Popen(options.command, shell=True)
         cb_fun = cb
 
-    log.debug('Start monitoring %s, (press c^c to halt pyinotify)' % path)
+    log.debug('Start monitoring %s, (press Ctrl-C to halt PyinotifyCE)' % path)
 
     wm.add_watch(path, mask, rec=options.recursive, auto_add=options.auto_add, do_glob=options.glob)
     # Loop forever (until sigint signal get caught)
