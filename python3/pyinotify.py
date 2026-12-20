@@ -327,9 +327,9 @@ class EventsCodes:
     @type IN_MODIFY: int
     @cvar IN_ATTRIB: Metadata changed.
     @type IN_ATTRIB: int
-    @cvar IN_CLOSE_WRITE: Writable file was closed.
+    :cvar IN_CLOSE_WRITE: Writable file was closed.
     @type IN_CLOSE_WRITE: int
-    @cvar IN_CLOSE_NOWRITE: Read-only file closed.
+    :cvar IN_CLOSE_NOWRITE: Read-only file closed.
     @type IN_CLOSE_NOWRITE: int
     :cvar IN_CLOSE: File was closed.
     :type IN_CLOSE: int
@@ -1890,7 +1890,7 @@ class WatchManager:
         @param mask: Bitmask of events.
         @type mask: int
         @param proc_fun: Processing object.
-        @type proc_fun: function or :py:class:`ProcessEvent` instance or
+        :type proc_fun: function or :py:class:`ProcessEvent` instance or
                          instance of one of its subclasses or callable object.
         @param rec: Recursively add watches from path on all its
                     subdirectories, set to False by default (follows
@@ -1904,7 +1904,7 @@ class WatchManager:
         @param do_glob: Do globbing on pathname (see standard globbing
                         module for more information).
         @type do_glob: bool
-        @param quiet: if False raises a :py:class:`WatchManagerError`
+        :param quiet: if False raises a :py:class:`WatchManagerError`
                       exception on error.
         @type quiet: bool
         @param exclude_filter: predicate (boolean function), which returns
@@ -2011,7 +2011,7 @@ class WatchManager:
         @param mask: Optional new bitmask of events.
         @type mask: int
         @param proc_fun: Optional new processing function.
-        @type proc_fun: function or :py:class:`ProcessEvent` instance or
+        :type proc_fun: function or :py:class:`ProcessEvent` instance or
                         instance of one of its subclasses or callable object.
         @param rec: Optionally adds watches recursively on all
                     subdirectories contained into `wd` directory.
@@ -2021,7 +2021,7 @@ class WatchManager:
                          If `auto_add` is True, IN_CREATE is is used in a
                          bitmask with `mask` when the watch is updated.
         @type auto_add: bool
-        @param quiet: If False raises a :py:class:`WatchManagerError` exception
+        :param quiet: If False raises a :py:class:`WatchManagerError` exception
                       on error.
         @type quiet: bool
         @return: dict of watch descriptors associated to booleans values.
@@ -2141,7 +2141,7 @@ class WatchManager:
         @param rec: Recursively removes watches on every already watched
                     subdirectories and subfiles.
         @type rec: bool
-        @param quiet: If False raises a :py:class:`WatchManagerError` exception
+        :param quiet: If False raises a :py:class:`WatchManagerError` exception
                       on error.
         @type quiet: bool
 
@@ -2192,12 +2192,12 @@ class WatchManager:
         @type filename: string
         @param mask: Bitmask of events, should contain IN_CREATE and IN_DELETE.
         @type mask: int
-        @param proc_class: :py:class:`ProcessEvent` (or of one of its subclass), beware of
+        :param proc_class: :py:class:`ProcessEvent` (or of one of its subclass), beware of
                            accepting a ProcessEvent's instance as argument into
                            __init__.
         @type proc_class: ProcessEvent's instance or of one of its subclasses.
-        @return: Same as :py:func:`add_watch()`.
-        @rtype: Same as :py:func:`add_watch()`.
+        :return: Same as :py:func:`add_watch()`.
+        :rtype: Same as :py:func:`add_watch()`.
         """
         dirname = os.path.dirname(filename)
         if dirname == '':
